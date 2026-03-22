@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0f172a;
+  --foreground: #EDF2F7;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  min-height: 100vh;
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-void-card backdrop-blur-md border border-void-border rounded-xl;
+  }
+
+  .glow-border {
+    @apply border border-void-border;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+  }
+
+  .glow-btn {
+    @apply bg-auth-accent text-void-bg font-semibold px-6 py-3 rounded-lg
+           transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,229,255,0.5)];
+  }
+
+  .glow-btn-outline {
+    @apply border border-auth-accent text-auth-accent px-6 py-3 rounded-lg
+           transition-all duration-300 hover:bg-auth-accent/10
+           hover:shadow-[0_0_15px_rgba(0,229,255,0.3)];
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-auth-gradient;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

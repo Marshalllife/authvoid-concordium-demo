@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "authvoid-did",
+    "voidsign-audit",
+    "authvoid-zk-verifier",
+]
+resolver = "2"
