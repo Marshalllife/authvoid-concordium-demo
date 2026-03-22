@@ -12,17 +12,6 @@ const DOCUMENT_CONTENT = `By enabling Authvoid Loginless on this platform, you c
 
 This consent record will be signed using VoidSign and recorded immutably on the Concordium blockchain. The on-chain record contains only your fingerprint hash and the document hash — not your personal data. This creates a tamper-proof audit trail that proves consent was granted, when it was granted, and what was consented to.`
 
-function hashDocument(content: string): string {
-  let hash = 0
-  for (let i = 0; i < content.length; i++) {
-    const char = content.charCodeAt(i)
-    hash = ((hash << 5) - hash) + char
-    hash |= 0
-  }
-  const hex = Math.abs(hash).toString(16).padStart(8, '0')
-  return `0x${hex}${'a1b2c3d4e5f6'.repeat(5)}`.slice(0, 66)
-}
-
 export default function VoidSignPage() {
   const { visitor, isIdentified, isEnabling, enableLoginless } = useAuthvoid()
   const [isSigning, setIsSigning] = useState(false)
@@ -33,8 +22,15 @@ export default function VoidSignPage() {
     signedAt: string
   } | null>(null)
   const [hasWebAuthn, setHasWebAuthn] = useState(false)
+  const [documentHash, setDocumentHash] = useState<string>('')
 
-  const documentHash = hashDocument(DOCUMENT_CONTENT)
+  useEffect(() => {
+    const encoder = new TextEncoder()
+    crypto.subtle.digest('SHA-256', encoder.encode(DOCUMENT_CONTENT)).then((buf) => {
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
+      setDocumentHash(hex)
+    })
+  }, [])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.PublicKeyCredential) {

@@ -1,4 +1,4 @@
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 use concordium_std::*;
 
 // Plain counters — no state allocation needed, use simple Deserial
@@ -38,7 +38,7 @@ pub struct ConsentRecordedEvent {
     pub timestamp: Timestamp,
 }
 
-#[derive(Debug, Reject, SchemaType)]
+#[derive(Debug, Reject, Serial, SchemaType)]
 pub enum Error {
     #[from(ParseError)]
     ParseError,

@@ -7,7 +7,4 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-concordium-std = { version = "9", features = ["derive"] }
-
-[profile.release]
-opt-level = "s"
+concordium-std = { version = "9" }

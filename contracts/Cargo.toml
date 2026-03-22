@@ -5,3 +5,6 @@ members = [
     "authvoid-zk-verifier",
 ]
 resolver = "2"
+
+[profile.release]
+opt-level = "s"

@@ -1,4 +1,4 @@
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 use concordium_std::*;
 
 #[derive(Serialize, SchemaType, Clone)]
@@ -41,7 +41,7 @@ pub struct DIDRegisteredEvent {
     pub timestamp: Timestamp,
 }
 
-#[derive(Debug, Reject, SchemaType)]
+#[derive(Debug, Reject, Serial, SchemaType)]
 pub enum Error {
     #[from(ParseError)]
     ParseError,

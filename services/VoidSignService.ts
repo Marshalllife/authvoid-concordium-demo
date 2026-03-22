@@ -1,6 +1,5 @@
 import { getVoidSignAddress, txLink, fingerprintToBytes, serializeString, serializeBool } from '@/lib/contracts'
 import { invokeContract, updateContract } from '@/lib/blockchain'
-import { createHash } from 'crypto'
 
 export interface SignatureResult {
   txHash: string
@@ -8,18 +7,16 @@ export interface SignatureResult {
   timestamp: number
 }
 
-function hashString(input: string): Buffer {
-  return Buffer.from(createHash('sha256').update(input).digest())
-}
-
 export async function recordSignature(
   fingerprint: string,
   documentHash: string,
   action: string
 ): Promise<SignatureResult> {
+  const docHashBytes = Buffer.from(documentHash, 'hex')
+  if (docHashBytes.length !== 32) throw new Error(`documentHash must be a 64-char hex SHA-256, got length ${docHashBytes.length}`)
   const paramHex = Buffer.concat([
     fingerprintToBytes(fingerprint),
-    hashString(documentHash),
+    docHashBytes,
     serializeString(action),
   ]).toString('hex')
 

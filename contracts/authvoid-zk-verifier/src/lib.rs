@@ -1,4 +1,4 @@
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 use concordium_std::*;
 
 #[derive(Serialize, SchemaType, Clone)]
@@ -7,7 +7,7 @@ pub struct Commitment {
     pub committed_at: Timestamp,
 }
 
-#[derive(Serial, Deserial, Serialize, SchemaType, Clone, PartialEq, Eq)]
+#[derive(Serialize, SchemaType, Clone, PartialEq, Eq)]
 pub struct CommitmentKey {
     pub fingerprint_hash: [u8; 32],
     pub attribute_type: String,
@@ -55,7 +55,7 @@ pub struct AttributeCommittedEvent {
     pub timestamp: Timestamp,
 }
 
-#[derive(Debug, Reject, SchemaType)]
+#[derive(Debug, Reject, Serial, SchemaType)]
 pub enum Error {
     #[from(ParseError)]
     ParseError,

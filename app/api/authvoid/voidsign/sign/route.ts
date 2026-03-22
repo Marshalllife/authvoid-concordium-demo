@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     const event = await VoidSignEvent.create({
       visitorId: visitor._id,
       displayName: visitor.displayName,
-      fingerprintHash: visitor.fingerprint.slice(0, 16),
+      fingerprintHash: visitor.fingerprint,
       documentId: documentId || 'privacy-consent-v1',
       documentTitle,
       documentHash,

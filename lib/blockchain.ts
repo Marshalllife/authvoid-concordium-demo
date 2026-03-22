@@ -12,7 +12,6 @@ import {
   TransactionExpiry,
   AccountTransactionType,
   signTransaction,
-  serializeAccountTransactionForSubmission,
   TransactionHash,
   type AccountTransaction,
   type AccountTransactionHeader,
@@ -115,10 +114,9 @@ export async function updateContract(
   }
 
   const signature = await signTransaction(transaction, signer)
-  const serialized = serializeAccountTransactionForSubmission(transaction, signature)
-  const txHash = await client.sendTransaction(serialized)
+  const txHashResult = await client.sendAccountTransaction(transaction, signature)
 
-  await client.waitForTransactionFinalization(TransactionHash.fromHexString(txHash))
+  await client.waitForTransactionFinalization(txHashResult)
 
-  return txHash
+  return TransactionHash.toHexString(txHashResult)
 }
