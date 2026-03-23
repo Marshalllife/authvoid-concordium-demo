@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 
-const CCDSCAN_BASE = 'https://ccdscan.io'
+const CCDSCAN_BASE = 'https://testnet.ccdscan.io'
 
 interface AdminData {
   stats: {

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuthvoid } from '@/components/AuthvoidProvider'
 
-const CCDSCAN_BASE = 'https://ccdscan.io'
+const CCDSCAN_BASE = 'https://testnet.ccdscan.io'
 
 interface Activity {
   action: string

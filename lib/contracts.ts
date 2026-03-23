@@ -22,7 +22,7 @@ export function getZKAddress(): ContractAddress.Type {
   return contractAddress('ZK_CONTRACT_INDEX')
 }
 
-export const CCDSCAN_BASE = 'https://ccdscan.io'
+export const CCDSCAN_BASE = 'https://testnet.ccdscan.io'
 
 export function txLink(txHash: string): string {
   return `${CCDSCAN_BASE}/?dcount=1&dentity=transaction&dhash=${txHash}`
@@ -43,8 +43,8 @@ export function fingerprintToBytes(fingerprint: string): Buffer {
 
 export function serializeString(value: string): Buffer {
   const strBuf = Buffer.from(value, 'utf8')
-  const lenBuf = Buffer.alloc(2)
-  lenBuf.writeUInt16LE(strBuf.length, 0)
+  const lenBuf = Buffer.alloc(4)
+  lenBuf.writeUInt32LE(strBuf.length, 0)
   return Buffer.concat([lenBuf, strBuf])
 }
 
