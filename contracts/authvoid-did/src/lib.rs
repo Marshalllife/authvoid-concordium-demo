@@ -62,7 +62,7 @@ fn bytes_to_hex(bytes: &[u8; 32]) -> String {
     s
 }
 
-#[init(contract = "authvoid_did")]
+#[init(contract = "authvoid_did", event = "DIDRegisteredEvent")]
 fn init(_ctx: &InitContext, state_builder: &mut StateBuilder) -> InitResult<State<StateApi>> {
     Ok(State {
         identities: state_builder.new_map(),
@@ -75,6 +75,7 @@ fn init(_ctx: &InitContext, state_builder: &mut StateBuilder) -> InitResult<Stat
     name = "registerDID",
     parameter = "RegisterDIDParams",
     error = "Error",
+    return_value = "String",
     mutable,
     enable_logger
 )]
@@ -82,7 +83,7 @@ fn register_did(
     ctx: &ReceiveContext,
     host: &mut Host<State<StateApi>>,
     logger: &mut impl HasLogger,
-) -> Result<(), Error> {
+) -> Result<String, Error> {
     ensure!(
         ctx.sender() == Address::Account(ctx.owner()),
         Error::Unauthorized
@@ -99,7 +100,7 @@ fn register_did(
     let did = concordium_std::String::from("did:authvoid:concordium:")
         + &bytes_to_hex(&params.fingerprint_hash);
 
-    host.state_mut().identities.insert(
+    let _ = host.state_mut().identities.insert(
         params.fingerprint_hash,
         Identity {
             did: did.clone(),
@@ -111,12 +112,12 @@ fn register_did(
 
     logger.log(&DIDRegisteredEvent {
         fingerprint_hash: params.fingerprint_hash,
-        did,
+        did: did.clone(),
         display_name: params.display_name,
         timestamp: now,
     })?;
 
-    Ok(())
+    Ok(did)
 }
 
 #[receive(

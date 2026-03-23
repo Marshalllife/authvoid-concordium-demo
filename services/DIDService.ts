@@ -55,12 +55,12 @@ export async function getOnChainIdentity(fingerprint: string): Promise<{
 
     if (!result) return null
 
-    // Deserialize IdentityView: String, String, Timestamp (u64 LE ms)
+    // Deserialize IdentityView: String (u32 len + utf8), String (u32 len + utf8), Timestamp (u64 LE ms)
     let offset = 0
-    const didLen = result.readUInt16LE(offset); offset += 2
-    const did = result.slice(offset, offset + didLen).toString('utf8'); offset += didLen
-    const nameLen = result.readUInt16LE(offset); offset += 2
-    const displayName = result.slice(offset, offset + nameLen).toString('utf8'); offset += nameLen
+    const didLen = result.readUInt32LE(offset); offset += 4
+    const did = result.subarray(offset, offset + didLen).toString('utf8'); offset += didLen
+    const nameLen = result.readUInt32LE(offset); offset += 4
+    const displayName = result.subarray(offset, offset + nameLen).toString('utf8'); offset += nameLen
     const registeredAt = Number(result.readBigUInt64LE(offset))
 
     return { did, displayName, registeredAt }

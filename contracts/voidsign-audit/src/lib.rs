@@ -1,7 +1,6 @@
 #![no_std]
 use concordium_std::*;
 
-// Plain counters — no state allocation needed, use simple Deserial
 #[derive(Serial, Deserial, Clone)]
 pub struct State {
     total_signatures: u64,
@@ -38,6 +37,13 @@ pub struct ConsentRecordedEvent {
     pub timestamp: Timestamp,
 }
 
+// Unified event enum — required for multi-event contracts to embed schema
+#[derive(Serialize, SchemaType)]
+pub enum VoidSignEvent {
+    Signature(SignatureRecordedEvent),
+    Consent(ConsentRecordedEvent),
+}
+
 #[derive(Debug, Reject, Serial, SchemaType)]
 pub enum Error {
     #[from(ParseError)]
@@ -47,7 +53,7 @@ pub enum Error {
     LogError,
 }
 
-#[init(contract = "voidsign_audit")]
+#[init(contract = "voidsign_audit", event = "VoidSignEvent")]
 fn init(_ctx: &InitContext, _state_builder: &mut StateBuilder) -> InitResult<State> {
     Ok(State {
         total_signatures: 0,
@@ -60,6 +66,7 @@ fn init(_ctx: &InitContext, _state_builder: &mut StateBuilder) -> InitResult<Sta
     name = "recordSignature",
     parameter = "RecordSignatureParams",
     error = "Error",
+    return_value = "Timestamp",
     mutable,
     enable_logger
 )]
@@ -67,7 +74,7 @@ fn record_signature(
     ctx: &ReceiveContext,
     host: &mut Host<State>,
     logger: &mut impl HasLogger,
-) -> Result<(), Error> {
+) -> Result<Timestamp, Error> {
     ensure!(
         ctx.sender() == Address::Account(ctx.owner()),
         Error::Unauthorized
@@ -78,14 +85,14 @@ fn record_signature(
 
     host.state_mut().total_signatures += 1;
 
-    logger.log(&SignatureRecordedEvent {
+    logger.log(&VoidSignEvent::Signature(SignatureRecordedEvent {
         fingerprint_hash: params.fingerprint_hash,
         document_hash: params.document_hash,
         action: params.action,
         timestamp: now,
-    })?;
+    }))?;
 
-    Ok(())
+    Ok(now)
 }
 
 #[receive(
@@ -93,6 +100,7 @@ fn record_signature(
     name = "recordConsent",
     parameter = "RecordConsentParams",
     error = "Error",
+    return_value = "Timestamp",
     mutable,
     enable_logger
 )]
@@ -100,7 +108,7 @@ fn record_consent(
     ctx: &ReceiveContext,
     host: &mut Host<State>,
     logger: &mut impl HasLogger,
-) -> Result<(), Error> {
+) -> Result<Timestamp, Error> {
     ensure!(
         ctx.sender() == Address::Account(ctx.owner()),
         Error::Unauthorized
@@ -111,14 +119,14 @@ fn record_consent(
 
     host.state_mut().total_consent_events += 1;
 
-    logger.log(&ConsentRecordedEvent {
+    logger.log(&VoidSignEvent::Consent(ConsentRecordedEvent {
         fingerprint_hash: params.fingerprint_hash,
         consent_type: params.consent_type,
         granted: params.granted,
         timestamp: now,
-    })?;
+    }))?;
 
-    Ok(())
+    Ok(now)
 }
 
 #[receive(

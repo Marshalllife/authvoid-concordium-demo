@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useAuthvoid } from '@/components/AuthvoidProvider'
-const CCDSCAN_BASE = 'https://ccdscan.io'
+const CCDSCAN_BASE = 'https://testnet.ccdscan.io'
 
 export default function LandingPage() {
   const { visitor, isIdentified, isEnabling, enableLoginless, lastDIDResult } = useAuthvoid()

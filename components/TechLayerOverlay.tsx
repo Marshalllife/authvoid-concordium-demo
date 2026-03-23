@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAuthvoid } from './AuthvoidProvider'
 
-const CCDSCAN_BASE = 'https://ccdscan.io'
+const CCDSCAN_BASE = 'https://testnet.ccdscan.io'
 
 export default function TechLayerOverlay() {
   const { visitor, isIdentified, sessionActivityCount } = useAuthvoid()

@@ -65,7 +65,7 @@ pub enum Error {
     LogError,
 }
 
-#[init(contract = "authvoid_zk_verifier")]
+#[init(contract = "authvoid_zk_verifier", event = "AttributeCommittedEvent")]
 fn init(_ctx: &InitContext, state_builder: &mut StateBuilder) -> InitResult<State<StateApi>> {
     Ok(State {
         commitments: state_builder.new_map(),
@@ -78,6 +78,7 @@ fn init(_ctx: &InitContext, state_builder: &mut StateBuilder) -> InitResult<Stat
     name = "commitAttribute",
     parameter = "CommitAttributeParams",
     error = "Error",
+    return_value = "bool",
     mutable,
     enable_logger
 )]
@@ -85,7 +86,7 @@ fn commit_attribute(
     ctx: &ReceiveContext,
     host: &mut Host<State<StateApi>>,
     logger: &mut impl HasLogger,
-) -> Result<(), Error> {
+) -> Result<bool, Error> {
     ensure!(
         ctx.sender() == Address::Account(ctx.owner()),
         Error::Unauthorized
@@ -99,14 +100,17 @@ fn commit_attribute(
         attribute_type: params.attribute_type.clone(),
     };
 
-    host.state_mut().commitments.insert(
+    let is_new = host.state().commitments.get(&key).is_none();
+    let _ = host.state_mut().commitments.insert(
         key,
         Commitment {
             value: params.commitment,
             committed_at: now,
         },
     );
-    host.state_mut().total_commitments += 1;
+    if is_new {
+        host.state_mut().total_commitments += 1;
+    }
 
     logger.log(&AttributeCommittedEvent {
         fingerprint_hash: params.fingerprint_hash,
@@ -115,7 +119,7 @@ fn commit_attribute(
         timestamp: now,
     })?;
 
-    Ok(())
+    Ok(is_new)
 }
 
 #[receive(

@@ -7,4 +7,4 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-concordium-std = { version = "9" }
+concordium-std = { version = "10" }
