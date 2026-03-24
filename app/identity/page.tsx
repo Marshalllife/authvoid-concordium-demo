@@ -340,7 +340,7 @@ export default function IdentityPage() {
         {/* ZK Commitments */}
         {identity.zkCommitments.length > 0 && (
           <div className="glass-card p-6 space-y-4">
-            <h3 className="font-semibold">Attribute Proofs</h3>
+            <h3 className="font-semibold">Anchored Attribute Commitments</h3>
             <div className="space-y-3">
               {identity.zkCommitments.map((zk, i) => (
                 <div key={i} className="p-3 bg-white/5 rounded-lg space-y-1">

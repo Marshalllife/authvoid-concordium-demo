@@ -98,7 +98,7 @@ export default function ProvePage() {
         <div className="glass-card p-8 glow-border space-y-4">
           <h1 className="text-2xl font-bold text-auth-accent">Attribute Verification</h1>
           <p className="text-auth-light/60">
-            Prove things about yourself without revealing the actual data.
+            Anchor claims about yourself on Concordium without storing the data on-chain.
             Enable Authvoid Loginless first.
           </p>
           <button
@@ -117,19 +117,24 @@ export default function ProvePage() {
     <div className="max-w-3xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-2">Attribute Verification</h1>
       <p className="text-auth-light/50 text-sm mb-2">
-        Prove attributes about yourself without revealing the underlying data.
+        Anchor a claim about yourself on Concordium — without storing the claim text on-chain.
       </p>
-      <p className="text-xs text-auth-light/30 mb-8">
-        Commitment scheme — full ZK circuits (snarkjs/circom) on the Authvoid roadmap.
-      </p>
+      <div className="flex gap-3 mb-8">
+        <span className="text-xs bg-auth-accent/10 text-auth-accent px-2 py-1 rounded">
+          ✓ Live on Concordium Testnet
+        </span>
+        <span className="text-xs bg-white/5 text-auth-light/40 px-2 py-1 rounded">
+          Full ZK circuits (snarkjs/circom) — Authvoid roadmap
+        </span>
+      </div>
 
       {!commitResult ? (
         <div className="space-y-6">
           {/* Attribute Selection */}
           <div className="glass-card p-6 space-y-4">
-            <h2 className="font-semibold">Select an attribute to prove</h2>
+            <h2 className="font-semibold">Select a claim to anchor</h2>
             <p className="text-sm text-auth-light/40">
-              As {visitor?.displayName}, prove one of the following:
+              As {visitor?.displayName}, commit one of the following on-chain:
             </p>
 
             <div className="space-y-2">
@@ -152,15 +157,21 @@ export default function ProvePage() {
           </div>
 
           {/* How It Works */}
-          <div className="glass-card p-6 space-y-3">
-            <h3 className="text-sm font-semibold text-auth-light/60">How it works</h3>
-            <ol className="text-sm text-auth-light/40 space-y-1 list-decimal list-inside">
-              <li>You select an attribute to prove</li>
-              <li>A random secret is generated on your device</li>
-              <li>commitment = hash(attribute + secret) goes on-chain</li>
-              <li>The actual attribute value never touches the blockchain</li>
-              <li>Anyone with your secret can verify — without knowing what was proven</li>
+          <div className="glass-card p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-auth-light/60">What this demo does (commit-reveal)</h3>
+            <ol className="text-sm text-auth-light/40 space-y-1.5 list-decimal list-inside">
+              <li>You pick a claim to anchor on-chain</li>
+              <li>A random secret is generated locally on your device</li>
+              <li><span className="font-mono text-auth-light/60">commitment = hash(claim + secret)</span> is stored on Concordium</li>
+              <li>The claim text itself never touches the blockchain</li>
+              <li>To verify later, you reveal the original claim + secret — the contract checks the hash matches</li>
             </ol>
+            <div className="border-t border-void-border/50 pt-3 space-y-1">
+              <p className="text-xs text-auth-light/30 font-semibold uppercase tracking-wide">Authvoid Roadmap — Real ZK</p>
+              <p className="text-xs text-auth-light/25">
+                Full ZK proofs (snarkjs/circom) will prove predicates like &ldquo;age ≥ 18&rdquo; without revealing the actual value — the verifier confirms the proof without learning anything about the underlying data.
+              </p>
+            </div>
           </div>
 
           {/* Commit Button */}
@@ -187,9 +198,9 @@ export default function ProvePage() {
           <div className="glass-card p-6 space-y-4 glow-border">
             <div className="text-center mb-2">
               <div className="text-3xl text-auth-accent mb-2">{'\u2713'}</div>
-              <h2 className="text-xl font-bold text-auth-accent">Attribute Committed</h2>
+              <h2 className="text-xl font-bold text-auth-accent">Claim Anchored On-Chain</h2>
               <p className="text-sm text-auth-light/50 mt-1">
-                Your proof is on Concordium. The actual data stayed on your device.
+                The commitment hash is on Concordium. The claim text stayed on your device.
               </p>
             </div>
 
@@ -217,7 +228,7 @@ export default function ProvePage() {
 
               <div className="bg-white/5 rounded-lg p-3 space-y-2">
                 <p className="text-xs text-auth-light/30">
-                  Your secret (stored locally, never sent to chain):
+                  Your secret (device only — required to verify later):
                 </p>
                 <p className="font-mono text-xs text-auth-light/50 break-all">
                   {commitResult.secret}
@@ -237,9 +248,9 @@ export default function ProvePage() {
 
           {/* Verification */}
           <div className="glass-card p-6 space-y-4">
-            <h3 className="font-semibold">Verify the Proof</h3>
+            <h3 className="font-semibold">Verify the Commitment</h3>
             <p className="text-sm text-auth-light/40">
-              The contract checks if hash(attribute + secret) matches the stored commitment.
+              Provide the original claim + secret — the contract recomputes the hash and checks it matches what&apos;s stored on-chain.
             </p>
 
             <button
